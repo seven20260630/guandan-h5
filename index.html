@@ -1,0 +1,1085 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+<meta name="theme-color" content="#1f3a2e" />
+<title>掼蛋花园 · 搭子数字证书</title>
+<style>
+  :root{
+    --primary:#1f3a2e;
+    --primary-soft:#2e4f3f;
+    --accent:#c8a668;
+    --accent-soft:#e9d8a6;
+    --bg:#f7f3ea;
+    --paper:#fbf8f1;
+    --ink:#1c1c1c;
+    --muted:#6b6051;
+    --border:#d4c9b6;
+    --danger:#b34141;
+    --success:#3a7d4d;
+    --shadow:0 18px 48px -16px rgba(31,58,46,.35), 0 4px 12px -4px rgba(0,0,0,.08);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;-webkit-font-smoothing:antialiased}
+  body{min-height:100vh;line-height:1.55}
+
+  /* ====== Top Bar ====== */
+  .topbar{
+    position:sticky;top:0;z-index:50;
+    backdrop-filter:saturate(140%) blur(14px);
+    background:rgba(247,243,234,.78);
+    border-bottom:1px solid var(--border);
+  }
+  .topbar-inner{
+    max-width:980px;margin:0 auto;
+    display:flex;align-items:center;gap:16px;
+    padding:14px 20px;
+  }
+  .logo{
+    font-weight:700;letter-spacing:.5px;color:var(--primary);
+    font-size:16px;display:flex;align-items:center;gap:8px;
+  }
+  .logo-dot{width:10px;height:10px;border-radius:50%;background:var(--accent)}
+  .tab-group{margin-left:auto;display:flex;background:rgba(0,0,0,.04);border-radius:999px;padding:4px;gap:4px}
+  .tab{
+    border:0;background:transparent;
+    padding:8px 14px;border-radius:999px;font-size:13px;color:var(--muted);
+    cursor:pointer;transition:all .2s ease;font-family:inherit;
+  }
+  .tab.active{background:var(--primary);color:#fff;box-shadow:0 4px 12px -4px rgba(31,58,46,.5)}
+  .tab:hover:not(.active){color:var(--primary)}
+
+  /* ====== Container ====== */
+  .container{max-width:980px;margin:0 auto;padding:32px 20px 80px}
+
+  /* ====== Customer Panel ====== */
+  .panel{display:none;animation:fadein .35s ease}
+  .panel.active{display:block}
+  @keyframes fadein{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+  .hero{text-align:center;margin:8px 0 24px}
+  .hero h1{margin:0;color:var(--primary);font-size:28px;font-weight:700;letter-spacing:.5px}
+  .hero p{margin:8px 0 0;color:var(--muted);font-size:14px}
+
+  /* ====== Form Card ====== */
+  .card{
+    background:#fff;border:1px solid var(--border);
+    border-radius:18px;padding:24px;box-shadow:var(--shadow);
+  }
+
+  .field{margin-bottom:18px}
+  .field label{display:block;font-size:13px;color:var(--muted);margin-bottom:6px;font-weight:500}
+  .field input,.field textarea,.field select{
+    width:100%;padding:12px 14px;
+    border:1.5px solid var(--border);background:var(--paper);
+    border-radius:12px;font-size:15px;color:var(--ink);
+    font-family:inherit;transition:all .2s ease;
+  }
+  .field input:focus,.field textarea:focus,.field select:focus{
+    outline:none;border-color:var(--accent);box-shadow:0 0 0 4px rgba(200,166,104,.18)
+  }
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  @media (max-width:640px){.row{grid-template-columns:1fr}}
+
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:8px;
+    width:100%;padding:14px 20px;border-radius:12px;border:0;
+    font-size:15px;font-weight:600;cursor:pointer;
+    font-family:inherit;transition:all .2s ease;
+  }
+  .btn-primary{background:var(--primary);color:#fff;box-shadow:0 6px 16px -4px rgba(31,58,46,.45)}
+  .btn-primary:hover{background:var(--primary-soft);transform:translateY(-1px);box-shadow:0 10px 20px -4px rgba(31,58,46,.55)}
+  .btn-primary:active{transform:translateY(0)}
+  .btn-ghost{background:transparent;border:1.5px solid var(--border);color:var(--muted)}
+  .btn-ghost:hover{border-color:var(--accent);color:var(--primary)}
+  .btn-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}
+  @media (max-width:640px){.btn-row{grid-template-columns:1fr}}
+
+  /* ====== Certificate Preview ====== */
+  .preview-wrap{margin-top:24px;display:flex;justify-content:center}
+  .cert{
+    background:var(--paper);
+    width:100%;max-width:520px;aspect-ratio:3/4;
+    border-radius:18px;
+    box-shadow:var(--shadow);
+    position:relative;overflow:hidden;
+    display:flex;flex-direction:column;
+    padding:36px 32px;
+    border:1px solid var(--border);
+  }
+  .cert::before,.cert::after{
+    content:'';position:absolute;left:18px;right:18px;height:1px;
+    background:linear-gradient(90deg,transparent,var(--accent),transparent);
+  }
+  .cert::before{top:18px}
+  .cert::after{bottom:18px}
+  .cert-corner{
+    position:absolute;width:14px;height:14px;
+    border:1.5px solid var(--accent);
+  }
+  .cert-corner.tl{top:30px;left:30px;border-right:0;border-bottom:0}
+  .cert-corner.tr{top:30px;right:30px;border-left:0;border-bottom:0}
+  .cert-corner.bl{bottom:30px;left:30px;border-right:0;border-top:0}
+  .cert-corner.br{bottom:30px;right:30px;border-left:0;border-top:0}
+
+  .cert-header{
+    text-align:center;color:var(--primary);
+    font-size:13px;letter-spacing:6px;font-weight:500;
+  }
+  .cert-divider{
+    width:60px;height:1px;background:var(--accent);
+    margin:14px auto;
+  }
+  .cert-no{
+    text-align:center;font-size:54px;font-weight:700;color:var(--accent);
+    letter-spacing:2px;line-height:1;margin-top:6px;
+    font-feature-settings:"tnum" 1;
+  }
+  .cert-no-label{text-align:center;font-size:11px;color:var(--muted);letter-spacing:4px;margin-top:8px}
+  .cert-body{
+    flex:1;display:flex;flex-direction:column;justify-content:center;
+    text-align:center;padding:24px 8px;
+  }
+  .cert-body p{margin:6px 0;color:var(--ink);font-size:15px;line-height:1.7}
+  .cert-body .big{font-size:18px;color:var(--primary);font-weight:600}
+  .cert-footer{text-align:center;color:var(--muted);font-size:11px}
+  .cert-footer .seal{
+    display:inline-block;margin-top:8px;padding:4px 14px;
+    border:1px solid var(--border);border-radius:999px;
+    background:rgba(200,166,104,.08);color:var(--accent);
+    font-size:11px;letter-spacing:2px;
+  }
+  .cert-slogan{
+    text-align:center;margin-top:12px;
+    font-size:12px;color:var(--accent);letter-spacing:4px;
+  }
+
+  /* ====== Avatar ====== */
+  .avatar-uploader{
+    border:2px dashed var(--border);border-radius:14px;
+    padding:18px;text-align:center;background:var(--paper);
+    transition:all .2s ease;cursor:pointer;position:relative;
+  }
+  .avatar-uploader:hover{border-color:var(--accent);background:rgba(200,166,104,.05)}
+  .avatar-uploader input[type=file]{display:none}
+  .avatar-uploader .upload-icon{
+    width:48px;height:48px;border-radius:50%;background:#fff;
+    border:1px solid var(--border);display:inline-flex;align-items:center;justify-content:center;
+    color:var(--muted);margin-bottom:8px;
+  }
+  .avatar-uploader .upload-text{color:var(--muted);font-size:13px}
+  .avatar-uploader .upload-text b{color:var(--primary)}
+  .avatar-uploader.has-image{border-style:solid;border-color:var(--accent);background:#fff;padding:14px}
+  .avatar-uploader.has-image .upload-icon{display:none}
+
+  .avatar-grid{
+    display:grid;grid-template-columns:repeat(6,1fr);gap:8px;
+    margin-top:14px;
+  }
+  @media (max-width:640px){.avatar-grid{grid-template-columns:repeat(5,1fr)}}
+  .avatar-grid .opt{
+    aspect-ratio:1/1;border-radius:12px;overflow:hidden;cursor:pointer;
+    border:2px solid transparent;background:var(--paper);
+    transition:all .2s ease;position:relative;
+    display:flex;align-items:center;justify-content:center;
+    font-size:32px;
+  }
+  .avatar-grid .opt:hover{transform:translateY(-2px);border-color:var(--accent-soft)}
+  .avatar-grid .opt.selected{
+    border-color:var(--accent);background:#fff;
+    box-shadow:0 4px 12px -2px rgba(200,166,104,.4);
+  }
+  .avatar-grid .opt.selected::after{
+    content:'✓';position:absolute;top:4px;right:4px;
+    background:var(--accent);color:#fff;width:18px;height:18px;
+    border-radius:50%;display:flex;align-items:center;justify-content:center;
+    font-size:11px;font-weight:700;
+  }
+
+  .cert-avatar{
+    width:84px;height:84px;
+    aspect-ratio:1/1;
+    border-radius:50%;
+    margin:0 auto 14px;
+    background:#fff;border:3px solid var(--accent);
+    overflow:hidden;
+    display:flex;align-items:center;justify-content:center;flex-shrink:0;
+    font-size:40px;color:var(--primary);
+    box-shadow:0 6px 16px -4px rgba(200,166,104,.4);
+  }
+  .cert-avatar img{
+    width:100%;height:100%;
+    aspect-ratio:1/1;
+    object-fit:cover;
+    object-position:center;
+    border-radius:50%;
+    display:block;
+  }
+
+  /* ====== Brand Logo on cert ====== */
+  .cert-brand{
+    display:flex;align-items:center;justify-content:center;gap:6px;
+    margin-top:10px;opacity:.85;
+  }
+  .cert-brand img{height:24px;width:auto;max-width:80px;object-fit:contain}
+  .cert-brand .brand-name{font-size:11px;color:var(--muted);letter-spacing:1px}
+  .cert-logo-slot{
+    height:24px;display:inline-flex;align-items:center;justify-content:center;
+  }
+
+  /* ====== Brand settings (admin) ====== */
+  .brand-card{
+    background:#fff;border:1px solid var(--border);border-radius:14px;
+    padding:20px;margin-bottom:18px;
+  }
+  .brand-card h3{margin:0 0 14px;color:var(--primary);font-size:16px;display:flex;align-items:center;gap:8px}
+  .brand-row{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:14px}
+  .brand-row:last-child{margin-bottom:0}
+  .brand-label{font-size:13px;color:var(--muted);min-width:80px;font-weight:500}
+  .logo-preview{
+    width:64px;height:64px;border-radius:12px;
+    border:1.5px dashed var(--border);background:var(--paper);
+    display:flex;align-items:center;justify-content:center;
+    overflow:hidden;
+  }
+  .logo-preview img{max-width:100%;max-height:100%;object-fit:contain}
+  .logo-upload{
+    display:inline-flex;align-items:center;gap:6px;
+    padding:8px 14px;border:1.5px solid var(--border);border-radius:10px;
+    color:var(--muted);background:#fff;cursor:pointer;font-size:13px;
+    transition:all .15s ease;
+  }
+  .logo-upload:hover{border-color:var(--accent);color:var(--primary)}
+  .logo-upload input{display:none}
+  .btn-mini{
+    padding:6px 12px;border-radius:8px;border:1px solid var(--border);
+    background:#fff;color:var(--muted);cursor:pointer;font-size:12px;
+    transition:all .15s ease;
+  }
+  .btn-mini:hover{border-color:var(--danger);color:var(--danger)}
+  .form-inline{
+    display:flex;align-items:center;gap:10px;
+  }
+  .form-inline input{
+    flex:1;padding:8px 12px;border:1px solid var(--border);
+    border-radius:8px;font-size:13px;font-family:inherit;
+  }
+  .form-inline input:focus{outline:none;border-color:var(--accent)}
+
+  /* ====== Background image on cert ====== */
+  .cert.has-bg-bg::before,
+  .cert.has-bg-bg::after{display:none}
+  .cert.has-bg-bg{background:#fff;padding:36px 32px}
+  .cert.has-bg-bg .cert-bg{
+    position:absolute;inset:0;background-size:cover;background-position:center;
+    opacity:.20;z-index:0;
+  }
+  .cert.has-bg-bg > *{position:relative;z-index:1}
+  .cert-promo{
+    text-align:center;margin-top:14px;
+    font-size:12px;color:var(--muted);
+    background:rgba(31,58,46,.04);border-radius:10px;padding:10px;
+  }
+  .cert-promo strong{color:var(--primary)}
+
+  /* Preview meta */
+  .meta-card{
+    background:#fff;border:1px solid var(--border);border-radius:14px;
+    padding:16px 18px;margin-top:16px;
+    display:flex;justify-content:space-between;align-items:center;
+    font-size:13px;color:var(--muted);gap:12px;flex-wrap:wrap;
+  }
+  .meta-card b{color:var(--primary)}
+
+  /* Result actions */
+  .actions{margin-top:20px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+  @media (max-width:640px){.actions{grid-template-columns:1fr}}
+
+  /* ====== Toast ====== */
+  .toast{
+    position:fixed;left:50%;bottom:30px;transform:translateX(-50%) translateY(20px);
+    background:var(--primary);color:#fff;padding:12px 22px;border-radius:999px;
+    font-size:14px;box-shadow:0 8px 24px -6px rgba(31,58,46,.5);
+    opacity:0;pointer-events:none;transition:all .25s ease;z-index:100;
+  }
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+  /* ====== Admin Panel ====== */
+  .admin-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-bottom:18px}
+  @media (max-width:640px){.admin-grid{grid-template-columns:1fr}}
+
+  .stat-card{
+    background:#fff;border:1px solid var(--border);border-radius:14px;
+    padding:18px;
+  }
+  .stat-card .label{font-size:12px;color:var(--muted);letter-spacing:1px;text-transform:uppercase}
+  .stat-card .value{font-size:32px;font-weight:700;color:var(--primary);margin-top:6px;font-feature-settings:"tnum" 1}
+  .stat-card .sub{font-size:12px;color:var(--muted);margin-top:4px}
+  .stat-card.accent .value{color:var(--accent)}
+  .progress-bar{
+    height:6px;background:rgba(31,58,46,.08);border-radius:999px;
+    overflow:hidden;margin-top:10px;
+  }
+  .progress-bar > div{height:100%;background:linear-gradient(90deg,var(--accent),#e9c98a);border-radius:999px;transition:width .4s ease}
+
+  .table-wrap{background:#fff;border:1px solid var(--border);border-radius:14px;overflow:hidden;margin-bottom:18px}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  thead{background:var(--primary);color:#fff}
+  th{text-align:left;padding:12px 14px;font-weight:600;font-size:12px;letter-spacing:1px}
+  td{padding:12px 14px;border-top:1px solid var(--border);color:var(--ink)}
+  tr:hover td{background:var(--paper)}
+  .badge{
+    display:inline-block;padding:2px 8px;border-radius:999px;font-size:11px;
+    background:rgba(200,166,104,.15);color:var(--accent);font-weight:600;letter-spacing:.5px;
+  }
+  .row-actions{display:flex;gap:6px}
+  .icon-btn{
+    width:28px;height:28px;border-radius:8px;border:1px solid var(--border);
+    background:#fff;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;
+    color:var(--muted);transition:all .15s ease;
+  }
+  .icon-btn:hover{border-color:var(--accent);color:var(--primary)}
+  .icon-btn.danger:hover{border-color:var(--danger);color:var(--danger)}
+
+  .admin-search{
+    display:flex;gap:10px;align-items:center;margin-bottom:18px;
+  }
+  .admin-search input{flex:1}
+
+  .empty{
+    text-align:center;padding:40px 20px;color:var(--muted);
+    font-size:14px;
+  }
+
+  /* ====== Modal ====== */
+  .modal-bg{
+    position:fixed;inset:0;background:rgba(28,28,28,.55);backdrop-filter:blur(4px);
+    display:none;align-items:center;justify-content:center;
+    z-index:80;padding:20px;
+  }
+  .modal-bg.show{display:flex;animation:fadein .2s ease}
+  .modal{
+    background:#fff;border-radius:18px;padding:24px;width:100%;max-width:520px;
+    box-shadow:0 24px 60px -12px rgba(0,0,0,.4);animation:slidein .25s ease;
+  }
+  @keyframes slidein{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:none}}
+  .modal-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
+  .modal-header h3{margin:0;color:var(--primary);font-size:18px}
+  .close-btn{
+    width:32px;height:32px;border-radius:8px;border:0;background:transparent;
+    cursor:pointer;font-size:18px;color:var(--muted);
+  }
+  .close-btn:hover{background:rgba(0,0,0,.06)}
+
+  /* Reduced motion */
+  @media (prefers-reduced-motion: reduce){
+    *,*::before,*::after{animation:none!important;transition:none!important}
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="logo"><span class="logo-dot"></span> 掼蛋花园 · 搭子中心</div>
+    <div class="tab-group" role="tablist">
+      <button class="tab active" data-tab="customer" role="tab">领证入口</button>
+      <button class="tab" data-tab="admin" role="tab">管理后台</button>
+    </div>
+  </div>
+</header>
+
+<main class="container">
+
+  <!-- ============ CUSTOMER PANEL ============ -->
+  <section class="panel active" id="panel-customer">
+    <div class="hero">
+      <h1>深圳寻找 500 个会掼蛋的搭子</h1>
+      <p>在福田掼蛋花园成为第 <b id="hero-count" style="color:var(--accent)">—</b> 位搭子</p>
+    </div>
+
+    <div class="card">
+      <form id="cert-form" autocomplete="off">
+        <div class="row">
+          <div class="field">
+            <label for="nickname">昵称 / 称呼</label>
+            <input id="nickname" name="nickname" placeholder="如：王律师 · 阿May" required maxlength="20" />
+          </div>
+          <div class="field">
+            <label for="number">搭子编号</label>
+            <input id="number" name="number" type="number" min="1" max="500" placeholder="请填 1 - 500" required />
+          </div>
+        </div>
+        <div class="row">
+          <div class="field">
+            <label for="date">颁发日期</label>
+            <input id="date" name="date" type="date" />
+          </div>
+          <div class="field">
+            <label for="job">职业 / 一句话推荐（可选，展示在证书上）</label>
+            <input id="job" name="job" placeholder="如：律师，加班多，牌风凶" maxlength="30" />
+          </div>
+        </div>
+
+        <div class="field">
+          <label>头像（可选 · 不选也能生成）</label>
+          <label for="avatar-upload" class="avatar-uploader" id="avatar-uploader">
+            <div class="upload-icon">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            </div>
+            <div class="upload-text"><b>点此上传自己的照片</b> · 支持拍照</div>
+            <input id="avatar-upload" type="file" accept="image/*" capture="user" />
+          </label>
+          <div class="avatar-grid" id="avatar-grid">
+            <div class="opt selected" data-emoji="🎴" title="默认">🎴</div>
+            <div class="opt" data-emoji="🃏">🃏</div>
+            <div class="opt" data-emoji="🎲">🎲</div>
+            <div class="opt" data-emoji="🀄">🀄</div>
+            <div class="opt" data-emoji="♠️">♠️</div>
+            <div class="opt" data-emoji="♥️">♥️</div>
+            <div class="opt" data-emoji="♦️">♦️</div>
+            <div class="opt" data-emoji="♣️">♣️</div>
+            <div class="opt" data-emoji="🍵">🍵</div>
+            <div class="opt" data-emoji="🍷">🍷</div>
+            <div class="opt" data-emoji="🥃">🥃</div>
+            <div class="opt" data-emoji="🌿">🌿</div>
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 12l2 2 4-4"/><path d="M21 12c0 1-2 4-9 4s-9-3-9-4 2-4 9-4 9 3 9 4z"/></svg>
+          生成我的搭子证书
+        </button>
+      </form>
+    </div>
+
+    <!-- preview region (hidden until submitted) -->
+    <div id="preview-region" style="display:none">
+      <div class="preview-wrap">
+        <div class="cert" id="cert">
+          <div class="cert-corner tl"></div>
+          <div class="cert-corner tr"></div>
+          <div class="cert-corner bl"></div>
+          <div class="cert-corner br"></div>
+
+          <div class="cert-header">掼 蛋 花 园 · 搭 子 证 书</div>
+          <div class="cert-divider"></div>
+
+          <div class="cert-bg" id="cert-bg" style="display:none"></div>
+
+          <div class="cert-avatar" id="cert-avatar">🎴</div>
+
+          <div class="cert-no" id="cert-no">NO.0127</div>
+          <div class="cert-no-label">C E R T I F I C A T E</div>
+
+          <div class="cert-body">
+            <p>兹证明</p>
+            <p class="big" id="cert-name">王律师</p>
+            <p>是深圳福田</p>
+            <p class="big" id="cert-rank">第 127 位会掼蛋的搭子</p>
+            <p id="cert-job" style="display:none;color:var(--muted);font-style:italic;font-size:13px;margin-top:6px">—— 律师，加班多，牌风凶</p>
+          </div>
+
+          <div class="cert-slogan">日 茶 夜 酒 · 随 时 开 打</div>
+
+          <div class="cert-footer">
+            <div>颁发于 <span id="cert-date">2026.07.05</span> · 有效期 永久</div>
+            <div class="seal">JOIN THE CLUB</div>
+            <div class="cert-brand" id="cert-brand">
+              <div class="cert-logo-slot" id="cert-logo-slot"></div>
+              <span class="brand-name" id="cert-brand-name">日茶夜酒 · 掼蛋花园</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="cert-preview-caption">
+        <div class="meta-card">
+          <span>当前已被领取 <b id="used-count">0</b> / 500 · 还剩 <b id="remain-count">500</b> 个位置</span>
+          <span>编号 <b id="meta-no">0127</b> 已绑定</span>
+        </div>
+      </div>
+
+      <div class="cert-promo">
+        📸 发朋友圈带话题 <strong>#深圳寻找500个会掼蛋的搭子#</strong>，截图给老板，免费请你喝一杯特调
+      </div>
+
+      <div class="actions">
+        <button class="btn btn-primary" id="btn-download">下载证书图片</button>
+        <button class="btn btn-ghost" id="btn-share">复制分享文案</button>
+        <button class="btn btn-ghost" id="btn-reset">重新生成</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ ADMIN PANEL ============ -->
+  <section class="panel" id="panel-admin">
+    <div class="hero" style="text-align:left">
+      <h1 style="font-size:22px">管理后台</h1>
+      <p style="text-align:left">查看与导出全部已领证书的搭子数据</p>
+    </div>
+
+    <!-- 品牌设置 -->
+    <div class="brand-card">
+      <h3>🏪 店铺品牌设置</h3>
+      <div class="brand-row">
+        <span class="brand-label">店铺 LOGO</span>
+        <div class="logo-preview" id="logo-preview">暂无</div>
+        <label class="logo-upload">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          上传 LOGO
+          <input id="logo-upload" type="file" accept="image/*" />
+        </label>
+        <button class="btn-mini" id="btn-clear-logo">移除</button>
+      </div>
+
+      <div class="brand-row">
+        <span class="brand-label">店名</span>
+        <div class="form-inline" style="flex:1;max-width:320px">
+          <input id="brand-name-input" type="text" placeholder="日茶夜酒 · 掼蛋花园" maxlength="30" />
+        </div>
+      </div>
+
+      <div class="brand-row">
+        <span class="brand-label">证书背景</span>
+        <div class="logo-preview" id="bg-preview" style="width:88px;height:64px">暂无</div>
+        <label class="logo-upload">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+          上传背景图
+          <input id="bg-upload" type="file" accept="image/*" />
+        </label>
+        <button class="btn-mini" id="btn-clear-bg">移除</button>
+      </div>
+
+      <div style="margin-top:12px;padding:10px 12px;background:var(--paper);border-radius:10px;font-size:12px;color:var(--muted)">
+        💡 LOGO / 背景图只需要上传一次，全店所有证书自动同步。背景图会以 18% 透明度作为水印呈现，不会喧宾夺主。
+      </div>
+    </div>
+
+    <div class="admin-grid">
+      <div class="stat-card">
+        <div class="label">已领取</div>
+        <div class="value" id="admin-used">0</div>
+        <div class="sub">/ 500 名搭子</div>
+        <div class="progress-bar"><div id="admin-progress" style="width:0%"></div></div>
+      </div>
+      <div class="stat-card accent">
+        <div class="label">剩余名额</div>
+        <div class="value" id="admin-remain">500</div>
+        <div class="sub">招募进度 <span id="admin-pct">0%</span></div>
+      </div>
+    </div>
+
+    <div class="admin-search">
+      <input type="text" id="admin-search-input" class="card" style="padding:12px 14px;border-radius:12px" placeholder="搜索昵称 / 编号 / 职业…" />
+      <button class="btn btn-ghost" id="btn-export" style="width:auto;padding:12px 18px">导出 CSV</button>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>编号</th>
+            <th>昵称</th>
+            <th>职业 / 推荐</th>
+            <th>颁发日期</th>
+            <th>操作</th>
+          </tr>
+        </thead>
+        <tbody id="admin-tbody"></tbody>
+      </table>
+      <div class="empty" id="admin-empty">还没人领证，等第一位搭子</div>
+    </div>
+  </section>
+
+</main>
+
+<!-- ===== Toast ===== -->
+<div class="toast" id="toast">已复制到剪贴板</div>
+
+<!-- ===== Modal ===== -->
+<div class="modal-bg" id="modal-bg">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>查看证书</h3>
+      <button class="close-btn" onclick="closeModal()">✕</button>
+    </div>
+    <div id="modal-content"></div>
+  </div>
+</div>
+
+<!-- ===== html2canvas for download ===== -->
+<script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+
+<script>
+  /* ========== State ========== */
+  const TOTAL = 500;
+  const STORAGE_KEY = 'guandan_paihao_v1';
+  const BRAND_KEY = 'guandan_brand_v1';
+
+  function todayISO(){
+    const d = new Date();
+    const pad = n => String(n).padStart(2,'0');
+    return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+  }
+  function formatDate(iso){
+    if(!iso) return todayISO().replace(/-/g,'.');
+    return iso.replace(/-/g,'.');
+  }
+  function pad(n,w=4){ return String(n).padStart(w,'0'); }
+
+  function loadAll(){
+    try{
+      const raw = localStorage.getItem(STORAGE_KEY);
+      return raw ? JSON.parse(raw) : [];
+    }catch(e){ return []; }
+  }
+  function saveAll(list){ localStorage.setItem(STORAGE_KEY, JSON.stringify(list)); }
+  function usedNumbersSet(){
+    return new Set(loadAll().map(x => Number(x.no)));
+  }
+
+  /* ========== Brand Settings ========== */
+  function loadBrand(){
+    try{ return JSON.parse(localStorage.getItem(BRAND_KEY)) || {}; }
+    catch(e){ return {}; }
+  }
+  function saveBrand(b){ localStorage.setItem(BRAND_KEY, JSON.stringify(b)); }
+
+  function applyBrandToCert(){
+    const b = loadBrand();
+    const nameEl = document.getElementById('cert-brand-name');
+    const slotEl = document.getElementById('cert-logo-slot');
+    const bgEl   = document.getElementById('cert-bg');
+    const certEl = document.getElementById('cert');
+
+    nameEl.textContent = b.name || '日茶夜酒 · 掼蛋花园';
+
+    slotEl.innerHTML = '';
+    if(b.logo){
+      const img = document.createElement('img');
+      img.src = b.logo;
+      slotEl.appendChild(img);
+    }
+
+    if(b.bg){
+      bgEl.style.display = '';
+      bgEl.style.backgroundImage = `url(${b.bg})`;
+      certEl.classList.add('has-bg-bg');
+    } else {
+      bgEl.style.display = 'none';
+      certEl.classList.remove('has-bg-bg');
+    }
+  }
+
+  function refreshBrandUI(){
+    const b = loadBrand();
+    const lp = document.getElementById('logo-preview');
+    const bp = document.getElementById('bg-preview');
+    const ni = document.getElementById('brand-name-input');
+    if(b.logo){ lp.innerHTML = `<img src="${b.logo}" />`; }
+    else{ lp.textContent = '暂无'; }
+    if(b.bg){ bp.innerHTML = `<img src="${b.bg}" />`; }
+    else{ bp.textContent = '暂无'; }
+    ni.value = b.name || '';
+  }
+
+  document.getElementById('logo-upload').addEventListener('change', e => {
+    const file = e.target.files && e.target.files[0];
+    if(!file) return;
+    if(file.size > 2 * 1024 * 1024){ showToast('LOGO 请控制在 2MB 以内'); return; }
+    const reader = new FileReader();
+    reader.onload = ev => {
+      compressImage(ev.target.result, 256, dataUrl => {
+        const b = loadBrand(); b.logo = dataUrl; saveBrand(b);
+        refreshBrandUI(); applyBrandToCert();
+        showToast('LOGO 已更新');
+      });
+    };
+    reader.readAsDataURL(file);
+    e.target.value = '';
+  });
+
+  document.getElementById('bg-upload').addEventListener('change', e => {
+    const file = e.target.files && e.target.files[0];
+    if(!file) return;
+    if(file.size > 5 * 1024 * 1024){ showToast('背景图请控制在 5MB 以内'); return; }
+    const reader = new FileReader();
+    reader.onload = ev => {
+      compressImage(ev.target.result, 1280, dataUrl => {
+        const b = loadBrand(); b.bg = dataUrl; saveBrand(b);
+        refreshBrandUI(); applyBrandToCert();
+        showToast('背景图已更新');
+      });
+    };
+    reader.readAsDataURL(file);
+    e.target.value = '';
+  });
+
+  document.getElementById('btn-clear-logo').addEventListener('click', () => {
+    const b = loadBrand(); delete b.logo; saveBrand(b);
+    refreshBrandUI(); applyBrandToCert(); showToast('LOGO 已移除');
+  });
+  document.getElementById('btn-clear-bg').addEventListener('click', () => {
+    const b = loadBrand(); delete b.bg; saveBrand(b);
+    refreshBrandUI(); applyBrandToCert(); showToast('背景图已移除');
+  });
+  document.getElementById('brand-name-input').addEventListener('input', e => {
+    const b = loadBrand(); b.name = e.target.value; saveBrand(b);
+    applyBrandToCert();
+  });
+
+  /* ========== Customer form ========== */
+  // 头像状态：优先上传图，无则用预设 emoji
+  let currentAvatar = { type:'emoji', value:'🎴' };
+
+  const fileInput = document.getElementById('avatar-upload');
+  const uploader = document.getElementById('avatar-uploader');
+
+  fileInput.addEventListener('change', e => {
+    const file = e.target.files && e.target.files[0];
+    if(!file) return;
+    if(file.size > 5 * 1024 * 1024){
+      showToast('图片太大，请选 5MB 以内');
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = ev => {
+      // 自动压缩到 256x256，避免下载出来太大
+      compressImage(ev.target.result, 256, dataUrl => {
+        currentAvatar = { type:'image', value:dataUrl };
+        // 切到图片模式时，清除预设 emoji 的 selected
+        document.querySelectorAll('.avatar-grid .opt').forEach(o => o.classList.remove('selected'));
+        // 上传框显示缩略图
+        uploader.classList.add('has-image');
+        uploader.innerHTML = `<img src="${dataUrl}" style="width:64px;height:64px;border-radius:50%;object-fit:cover;display:block;margin:0 auto 8px" /><div class="upload-text">已选择 · <b>点此重新上传</b></div>`;
+        uploader.appendChild(fileInput);
+        showToast('头像已上传');
+      });
+    };
+    reader.readAsDataURL(file);
+  });
+
+  // 预设表情切换
+  document.querySelectorAll('.avatar-grid .opt').forEach(opt => {
+    opt.addEventListener('click', () => {
+      document.querySelectorAll('.avatar-grid .opt').forEach(o => o.classList.remove('selected'));
+      opt.classList.add('selected');
+      currentAvatar = { type:'emoji', value:opt.dataset.emoji };
+      // 重置上传框状态
+      uploader.classList.remove('has-image');
+      uploader.innerHTML = `
+        <div class="upload-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+        </div>
+        <div class="upload-text"><b>点此上传自己的照片</b> · 支持拍照</div>`;
+      uploader.appendChild(fileInput);
+    });
+  });
+
+  function compressImage(src, size, cb){
+    const img = new Image();
+    img.onload = () => {
+      const canvas = document.createElement('canvas');
+      canvas.width = size; canvas.height = size;
+      const ctx = canvas.getContext('2d');
+      // 居中裁切
+      const ratio = Math.max(size/img.width, size/img.height);
+      const w = img.width * ratio;
+      const h = img.height * ratio;
+      const x = (size - w)/2, y = (size - h)/2;
+      ctx.fillStyle = '#fff';
+      ctx.fillRect(0,0,size,size);
+      ctx.drawImage(img, x, y, w, h);
+      cb(canvas.toDataURL('image/jpeg', 0.85));
+    };
+    img.src = src;
+  }
+
+  const form = document.getElementById('cert-form');
+  form.addEventListener('submit', e => {
+    e.preventDefault();
+    const nickname = document.getElementById('nickname').value.trim();
+    const no = Number(document.getElementById('number').value);
+    const job = document.getElementById('job').value.trim();
+    const date = document.getElementById('date').value || todayISO();
+
+    if(!nickname){ showToast('请填写昵称'); return; }
+    if(!no || no < 1 || no > TOTAL){ showToast('编号需在 1-500 之间'); return; }
+
+    const used = usedNumbersSet();
+    if(used.has(no)){
+      showToast(`NO.${pad(no)} 已被领取，换一个吧`);
+      return;
+    }
+
+    // save
+    const list = loadAll();
+    list.push({ nickname, no, job, date, avatar:currentAvatar, ts: Date.now() });
+    saveAll(list);
+
+    // render preview
+    renderPreview({ nickname, no, job, date, avatar:currentAvatar });
+    refreshHero();
+    showToast(`已生成 NO.${pad(no)} 证书`);
+  });
+
+  function renderPreview(d){
+    document.getElementById('cert-name').textContent = d.nickname;
+    document.getElementById('cert-no').textContent = 'NO.' + pad(d.no);
+    document.getElementById('cert-rank').textContent = '第 ' + d.no + ' 位会掼蛋的搭子';
+    document.getElementById('cert-date').textContent = formatDate(d.date);
+
+    // 头像渲染
+    const av = document.getElementById('cert-avatar');
+    av.innerHTML = '';
+    if(d.avatar && d.avatar.type === 'image'){
+      const img = document.createElement('img');
+      img.src = d.avatar.value;
+      img.alt = d.nickname;
+      av.appendChild(img);
+    } else {
+      av.textContent = (d.avatar && d.avatar.value) || '🎴';
+    }
+
+    const jobEl = document.getElementById('cert-job');
+    if(d.job){ jobEl.textContent = '—— ' + d.job; jobEl.style.display = ''; }
+    else{ jobEl.style.display = 'none'; }
+
+    document.getElementById('meta-no').textContent = pad(d.no);
+
+    const used = usedNumbersSet().size;
+    document.getElementById('used-count').textContent = used;
+    document.getElementById('remain-count').textContent = TOTAL - used;
+
+    document.getElementById('preview-region').scrollIntoView({behavior:'smooth', block:'start'});
+    document.getElementById('preview-region').style.display = '';
+  }
+
+  /* ========== Download / share / reset ========== */
+  document.getElementById('btn-download').addEventListener('click', async () => {
+    const node = document.getElementById('cert');
+    showToast('正在生成图片…');
+    try{
+      const canvas = await html2canvas(node, {
+        backgroundColor:'#fbf8f1', scale:2, useCORS:true,
+        logging:false
+      });
+      const link = document.createElement('a');
+      link.download = `搭子证书_NO${pad(currentNo)}.png`;
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+      showToast('已下载');
+    }catch(err){
+      console.error(err);
+      showToast('生成失败，请重试');
+    }
+  });
+
+  document.getElementById('btn-share').addEventListener('click', async () => {
+    const no = currentNo;
+    const name = document.getElementById('cert-name').textContent;
+    const text =
+`我成为深圳福田第 ${no} 位会掼蛋的搭子啦🎴
+
+日茶夜酒 · 掼蛋花园｜你只管来，搭子我们帮你配。
+
+#深圳寻找500个会掼蛋的搭子 #掼蛋搭子 #深圳掼蛋 #福田新店`;
+
+    try{
+      await navigator.clipboard.writeText(text);
+      showToast('分享文案已复制');
+    }catch{
+      // fallback
+      const ta = document.createElement('textarea');
+      ta.value = text; document.body.appendChild(ta); ta.select();
+      try{ document.execCommand('copy'); showToast('分享文案已复制'); }
+      catch{ showToast('复制失败，请手动'); }
+      document.body.removeChild(ta);
+    }
+  });
+
+  document.getElementById('btn-reset').addEventListener('click', () => {
+    document.getElementById('preview-region').style.display = 'none';
+    document.getElementById('cert-form').reset();
+    document.getElementById('date').value = todayISO();
+    // 重置头像状态
+    currentAvatar = { type:'emoji', value:'🎴' };
+    document.querySelectorAll('.avatar-grid .opt').forEach(o => o.classList.remove('selected'));
+    document.querySelector('.avatar-grid .opt[data-emoji="🎴"]').classList.add('selected');
+    uploader.classList.remove('has-image');
+    uploader.innerHTML = `
+      <div class="upload-icon">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+      </div>
+      <div class="upload-text"><b>点此上传自己的照片</b> · 支持拍照</div>`;
+    uploader.appendChild(fileInput);
+    document.getElementById('cert-form').scrollIntoView({behavior:'smooth', block:'start'});
+  });
+
+  /* ========== Admin ========== */
+  function refreshAdmin(){
+    const list = loadAll().slice().sort((a,b)=>a.no-b.no);
+    const used = list.length;
+    document.getElementById('admin-used').textContent = used;
+    document.getElementById('admin-remain').textContent = TOTAL - used;
+    const pct = Math.round(used/TOTAL*100);
+    document.getElementById('admin-pct').textContent = pct + '%';
+    document.getElementById('admin-progress').style.width = pct + '%';
+
+    const tbody = document.getElementById('admin-tbody');
+    tbody.innerHTML = '';
+    if(!list.length){
+      document.getElementById('admin-empty').style.display = '';
+      return;
+    }
+    document.getElementById('admin-empty').style.display = 'none';
+
+    const q = (document.getElementById('admin-search-input').value || '').toLowerCase().trim();
+    const filtered = q
+      ? list.filter(x => x.nickname.toLowerCase().includes(q) || String(x.no).includes(q) || (x.job||'').toLowerCase().includes(q))
+      : list;
+
+    filtered.forEach(item => {
+      const tr = document.createElement('tr');
+      // 头像缩略图
+      let avatarCell = '🎴';
+      if(item.avatar && item.avatar.type === 'image'){
+        avatarCell = `<img src="${item.avatar.value}" style="width:32px;height:32px;border-radius:50%;object-fit:cover;display:inline-block;border:1px solid var(--border)" />`;
+      } else if(item.avatar && item.avatar.value){
+        avatarCell = `<span style="font-size:20px">${escapeHTML(item.avatar.value)}</span>`;
+      }
+      tr.innerHTML = `
+        <td><span class="badge">NO.${pad(item.no)}</span></td>
+        <td><div style="display:flex;align-items:center;gap:8px">${avatarCell}<span>${escapeHTML(item.nickname)}</span></div></td>
+        <td style="color:var(--muted)">${escapeHTML(item.job||'—')}</td>
+        <td>${escapeHTML(item.date)}</td>
+        <td>
+          <div class="row-actions">
+            <button class="icon-btn" title="查看" onclick="viewCert(${item.no})">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg>
+            </button>
+            <button class="icon-btn" title="复制" onclick="copyShare(${item.no})">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+            </button>
+            <button class="icon-btn danger" title="删除" onclick="deleteCert(${item.no})">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2"/></svg>
+            </button>
+          </div>
+        </td>
+      `;
+      tbody.appendChild(tr);
+    });
+  }
+
+  function escapeHTML(s){ return String(s||'').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
+
+  function viewCert(no){
+    const item = loadAll().find(x => x.no === no);
+    if(!item) return;
+    let avatarHTML = '<div style="font-size:48px;margin-bottom:10px">🎴</div>';
+    if(item.avatar && item.avatar.type === 'image'){
+      avatarHTML = `<img src="${item.avatar.value}" style="width:80px;height:80px;border-radius:50%;object-fit:cover;border:3px solid var(--accent);margin-bottom:10px" />`;
+    } else if(item.avatar && item.avatar.value){
+      avatarHTML = `<div style="width:80px;height:80px;border-radius:50%;border:3px solid var(--accent);background:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:40px;margin-bottom:10px">${escapeHTML(item.avatar.value)}</div>`;
+    }
+    const html = `
+      <div style="text-align:center;padding:18px;background:var(--paper);border-radius:12px;border:1px solid var(--border)">
+        ${avatarHTML}
+        <div style="font-size:36px;font-weight:700;color:var(--accent);letter-spacing:2px">NO.${pad(item.no)}</div>
+        <div style="margin-top:6px;color:var(--primary);font-weight:600">${escapeHTML(item.nickname)}</div>
+        <div style="margin-top:4px;color:var(--muted);font-size:13px">${escapeHTML(item.job||'—')}</div>
+        <div style="margin-top:8px;color:var(--muted);font-size:12px">颁发于 ${escapeHTML(item.date)}</div>
+      </div>`;
+    document.getElementById('modal-content').innerHTML = html;
+    document.getElementById('modal-bg').classList.add('show');
+  }
+
+  function copyShare(no){
+    const item = loadAll().find(x => x.no === no);
+    if(!item) return;
+    const text = `${item.nickname} 已成为深圳福田第 ${item.no} 位掼蛋搭子｜${formatDate(item.date)}｜#深圳寻找500个会掼蛋的搭子#`;
+    navigator.clipboard.writeText(text).then(()=>showToast('已复制'));
+  }
+
+  function deleteCert(no){
+    if(!confirm(`确认删除 NO.${pad(no)} 的搭子记录？`)) return;
+    const list = loadAll().filter(x => x.no !== no);
+    saveAll(list);
+    refreshAdmin(); refreshHero();
+    showToast('已删除');
+  }
+
+  function closeModal(){ document.getElementById('modal-bg').classList.remove('show'); }
+  document.getElementById('modal-bg').addEventListener('click', e => {
+    if(e.target.id === 'modal-bg') closeModal();
+  });
+
+  document.getElementById('admin-search-input').addEventListener('input', refreshAdmin);
+
+  document.getElementById('btn-export').addEventListener('click', () => {
+    const list = loadAll().slice().sort((a,b)=>a.no-b.no);
+    if(!list.length){ showToast('还没数据可导出'); return; }
+    const head = ['编号','昵称','职业或一句话','颁发日期','时间戳'];
+    const rows = list.map(x => [pad(x.no), x.nickname, x.job||'', x.date, new Date(x.ts).toLocaleString()]);
+    const csv = [head, ...rows].map(r => r.map(c => '"' + String(c).replace(/"/g,'""') + '"').join(',')).join('\n');
+    // BOM for Excel UTF-8
+    const blob = new Blob(['\uFEFF' + csv], {type:'text/csv;charset=utf-8'});
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(blob);
+    link.download = `掼蛋搭子档案_${todayISO()}.csv`;
+    link.click();
+  });
+
+  /* ========== Hero count ========== */
+  function refreshHero(){
+    const used = usedNumbersSet().size;
+    const el = document.getElementById('hero-count');
+    el.textContent = used;
+  }
+
+  /* ========== Tabs ========== */
+  document.querySelectorAll('.tab').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const tab = btn.dataset.tab;
+      document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+      document.getElementById('panel-' + tab).classList.add('active');
+      if(tab === 'admin'){ refreshAdmin(); refreshBrandUI(); applyBrandToCert(); }
+    });
+  });
+
+  /* ========== Init ========== */
+  let currentNo = 127;
+  document.getElementById('date').value = todayISO();
+  refreshHero();
+  refreshAdmin();
+  refreshBrandUI();
+  applyBrandToCert();
+</script>
+
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
